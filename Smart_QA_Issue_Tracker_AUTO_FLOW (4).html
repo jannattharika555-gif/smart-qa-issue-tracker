@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart QA Issue Tracker</title>
+<style>
+:root{--blue:#3569c8;--blue2:#eef4ff;--bg:#f5f7fb;--text:#26354b;--muted:#748197;--line:#e1e7ef;--card:#fff;--red:#df5b63;--yellow:#d89a20;--green:#29966f;--purple:#7966c7}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#edf3ff,#f8fbff)}
+.login-box{width:min(520px,100%);background:#fff;padding:32px;border-radius:20px;box-shadow:0 15px 45px #28476b20}.brand{font-size:24px;font-weight:800;color:var(--blue);margin-bottom:6px}.sub{color:var(--muted);font-size:14px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}.field{display:flex;flex-direction:column;gap:7px}.field label{font-weight:700;font-size:14px}.field input,.field select,.field textarea,.search{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--text)}textarea{min-height:92px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#eef1f6;color:#41506a}.danger{background:#fff0f1;color:#c84b55}.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.app{min-height:100vh}.top{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 30px;gap:20px}.top-title{font-size:20px;font-weight:800}.user{margin-left:auto;font-size:13px;color:var(--muted)}.lang{border:0;background:#eef1f5;padding:9px;border-radius:9px;cursor:pointer}
+.nav{background:#fff;border-bottom:1px solid var(--line);padding:12px 30px;display:flex;gap:10px;overflow:auto}.nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:#68758a;padding:11px 15px;border-radius:12px;font-weight:700;cursor:pointer}.nav button.active{background:var(--blue2);border-color:#c9daf8;color:var(--blue)}
+.main{max-width:1100px;margin:auto;padding:28px}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px}.page-head h1{margin:0;font-size:25px}.page-head p{margin:5px 0 0;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:16px}.card{padding:18px}.card-top{display:flex;justify-content:space-between;color:var(--muted);font-weight:700}.count{font-size:30px;font-weight:800;margin-top:14px}.dot{width:13px;height:13px;border-radius:50%;display:inline-block}.red{background:var(--red)}.yellow{background:var(--yellow)}.green{background:var(--green)}.purple{background:var(--purple)}
+.panel{padding:20px}.workflow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.step{padding:14px 17px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;font-weight:700}.arrow{color:var(--blue);font-size:20px}.empty{padding:35px;text-align:center;color:var(--muted)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-size:12px}.table-wrap{overflow:auto}
+.badge{display:inline-block;padding:7px 10px;border-radius:20px;font-size:12px;font-weight:800}.Open{color:#c54852;background:#fff0f1}.Retest{color:#9b6912;background:#fff7e7}.Passed{color:#217857;background:#edf9f3}.Reopened{color:#6957b4;background:#f2efff}
+.mini{border:1px solid var(--line);background:#fff;padding:7px 10px;border-radius:8px;cursor:pointer;margin-right:4px}.pass{color:var(--green)}.reopen{color:var(--purple)}
+.notice{padding:14px 16px;background:#f5f8fd;border-radius:10px;color:#607087;margin-bottom:18px;font-size:14px}
+@media(max-width:700px){.grid,.cards{grid-template-columns:1fr}.full{grid-column:auto}.top,.nav{padding-left:15px;padding-right:15px}.main{padding:18px 15px}.user{display:none}.page-head{align-items:flex-start;flex-direction:column}.top-title{font-size:17px}}
+</style>
+</head>
+<body>
+
+<div class="login" id="loginPage">
+ <div class="login-box">
+  <div class="brand">Smart QA Issue Tracker</div>
+  <div class="sub">เข้าสู่ระบบเพื่อบันทึกและติดตามสถานะ Issue</div>
+  <div class="grid">
+   <div class="field full"><label>ชื่อ-นามสกุล *</label><input id="fullName" placeholder="กรอกชื่อและนามสกุล"></div>
+   <div class="field full"><label>ประเภทผู้ใช้งาน *</label><select id="type"><option value="">เลือกประเภท</option><option>นักเรียน/นักศึกษา</option><option>พนักงานบริษัท</option><option>บุคคลทั่วไป</option></select></div>
+   <div class="field full"><label>หน่วยงาน / บริษัท *</label><input id="org" placeholder="ระบุหน่วยงานหรือบริษัท"></div>
+  </div>
+  <div class="actions"><button class="btn primary" onclick="login()">เข้าสู่ระบบ</button></div>
+ </div>
+</div>
+
+<div class="app" id="app" style="display:none">
+ <header class="top"><div class="top-title">Smart QA Issue Tracker</div><div class="user" id="userInfo"></div><button class="lang" onclick="toggleLang()" id="langBtn">EN</button></header>
+ <nav class="nav">
+  <button class="active" onclick="showPage('dashboard',this)">1&nbsp; Dashboard</button>
+  <button onclick="showPage('report',this)">2&nbsp; Report Issue</button>
+  <button onclick="showPage('retest',this)">3&nbsp; Retest</button>
+  <button onclick="showPage('data',this)">4&nbsp; Data</button>
+  <button onclick="showPage('settings',this)">5&nbsp; Settings</button>
+ </nav>
+
+ <main class="main">
+  <section class="page active" id="dashboard">
+   <div class="page-head"><div><h1 id="dashTitle">ภาพรวม Issue</h1><p id="dashSub">ดูจำนวนรายการตามสถานะ</p></div></div>
+   <div class="cards" id="cards"></div>
+   <div class="panel"><h3 style="margin-top:0">ขั้นตอนการใช้งาน</h3><div class="workflow"><div class="step">1. Report Issue</div><div class="arrow">→</div><div class="step">2. Retest</div><div class="arrow">→</div><div class="step">3. Data / History</div></div><div class="notice" style="margin-top:18px">เริ่มใช้งานโดยกดปุ่มด้านล่าง ระบบจะพาไปทีละขั้นตอนอัตโนมัติ</div><div class="actions"><button class="btn primary" onclick="goPage('report')">เริ่มแจ้ง Issue →</button></div></div>
+  </section>
+
+  <section class="page" id="report">
+   <div class="page-head"><div><h1>Report Issue</h1><p>ขั้นตอนที่ 1: บันทึกรายละเอียดปัญหาที่พบ</p></div></div>
+   <div class="panel">
+    <div class="grid">
+     <div class="field full"><label>Issue Title *</label><input id="issueTitle" placeholder="เช่น Login button cannot be clicked"></div>
+     <div class="field full"><label>Problem / Bug *</label><textarea id="issueProblem" placeholder="อธิบายปัญหาที่พบ"></textarea></div>
+     <div class="field full"><label>Request</label><textarea id="issueRequest" placeholder="สิ่งที่ต้องการให้ตรวจสอบ"></textarea></div>
+     <div class="field"><label>Reporter</label><input id="issueReporter" readonly></div>
+     <div class="field"><label>Date</label><input id="issueDate" type="date"></div>
+     <div class="field full"><div class="notice">เมื่อบันทึก Issue ระบบจะพาไปยังหน้า <b>Retest</b> อัตโนมัติ เพื่อดำเนินการขั้นตอนถัดไป</div></div>
+    </div>
+    <div class="actions"><button class="btn secondary" onclick="clearForm()">ล้างข้อมูล</button><button class="btn primary" onclick="saveIssue()">บันทึก Issue</button></div>
+   </div>
+  </section>
+
+  <section class="page" id="retest">
+   <div class="page-head"><div><h1>Retest</h1><p>ขั้นตอนที่ 2: ตรวจสอบ Issue ที่อยู่ในสถานะ Retest</p></div></div>
+   <div class="notice">เมื่อผู้เกี่ยวข้องดำเนินการแล้ว สามารถเปลี่ยนสถานะ Issue เป็น <b>Retest</b> เพื่อทดสอบซ้ำ จากนั้นเลือก Passed หรือ Reopened</div>
+   <div class="panel"><div class="table-wrap"><table><thead><tr><th>ID / Issue</th><th>Reporter</th><th>Date</th><th>Status</th><th>ผลการทดสอบ</th></tr></thead><tbody id="retestList"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="data">
+   <div class="page-head"><div><h1>Data</h1><p>ขั้นตอนที่ 3: ดูประวัติรายการที่ดำเนินการเสร็จแล้ว</p></div><button class="btn secondary" onclick="exportCSV()">Export CSV</button></div>
+   <div class="cards" id="dataCards"></div>
+   <div class="panel"><div class="field" style="margin-bottom:15px"><input class="search" id="searchData" oninput="renderData()" placeholder="ค้นหา ID, Issue หรือ Reporter"></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Issue</th><th>Reporter</th><th>Updated</th><th>Status</th></tr></thead><tbody id="dataList"></tbody></table></div><div class="actions"><button class="btn primary" onclick="goPage('settings')">ตั้งค่าการใช้งาน →</button></div></div>
+  </section>
+
+  <section class="page" id="settings">
+   <div class="page-head"><div><h1>Settings</h1><p>จัดการข้อมูลผู้ใช้งานและการตั้งค่า</p></div></div>
+   <div class="panel"><div class="grid">
+    <div class="field full"><label>ชื่อ-นามสกุล</label><input id="setFullName" placeholder="กรอกชื่อและนามสกุล"></div>
+    <div class="field"><label>ประเภทผู้ใช้งาน</label><select id="setType"><option>นักเรียน/นักศึกษา</option><option>พนักงานบริษัท</option><option>บุคคลทั่วไป</option></select></div>
+    <div class="field"><label>หน่วยงาน / บริษัท</label><input id="setOrg"></div>
+    <div class="field full"><label>ภาษา</label><select id="setLanguage"><option value="th">ไทย</option><option value="en">English</option></select></div>
+   </div><div class="actions"><button class="btn danger" onclick="logout()">ออกจากระบบ</button><button class="btn primary" onclick="saveSettings()">บันทึกและกลับ Dashboard</button></div></div>
+  </section>
+ </main>
+</div>
+
+<script>
+let issues=JSON.parse(localStorage.getItem('smartQA_issues')||'[]');
+let lang=localStorage.getItem('smartQA_lang')||'th';
+const save=()=>localStorage.setItem('smartQA_issues',JSON.stringify(issues));
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function user(){return JSON.parse(localStorage.getItem('smartQA_user')||'null')}
+function login(){
+ const a=fullName.value.trim(),c=type.value,d=org.value.trim();
+ if(!a||!c||!d){alert('กรุณากรอกข้อมูลให้ครบ');return}
+ localStorage.setItem('smartQA_user',JSON.stringify({a,b:'',c,d}));start();
+}
+function start(){
+ const u=user();if(!u)return;
+ loginPage.style.display='none';app.style.display='block';userInfo.textContent=(u.a+(u.b?' '+u.b:''))+' · '+u.d;
+ issueReporter.value=(u.a+(u.b?' '+u.b:'')); issueDate.value=new Date().toISOString().slice(0,10);
+ setFullName.value=(u.a+(u.b?' '+u.b:''));setType.value=u.c;setOrg.value=u.d;setLanguage.value=lang;
+ renderAll();
+}
+function goPage(id){
+ const btn=[...document.querySelectorAll('.nav button')].find(b=>b.getAttribute('onclick')?.includes("'"+id+"'"));
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ if(id==='report') clearForm(false);
+ if(id==='settings') loadSettings();
+ renderAll();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function showPage(id,btn){goPage(id)}
+function badge(s){return `<span class="badge ${s}">${s}</span>`}
+function renderDashboard(){
+ const states=[['Open','red'],['Retest','yellow'],['Passed','green'],['Reopened','purple']];
+ cards.innerHTML=states.map(([s,c])=>`<div class="card"><div class="card-top"><span>${s}</span><span class="dot ${c}"></span></div><div class="count">${issues.filter(x=>x.status===s).length}</div></div>`).join('');
+}
+function renderRetest(){
+ const list=issues.filter(x=>x.status==='Retest');
+ retestList.innerHTML=list.length?list.map(x=>`<tr><td><b>${esc(x.id)}</b><br>${esc(x.title)}</td><td>${esc(x.reporter)}</td><td>${x.updated}</td><td>${badge(x.status)}</td><td><button class="mini pass" onclick="setStatus('${x.id}','Passed')">● Passed</button><button class="mini reopen" onclick="setStatus('${x.id}','Reopened')">● Reopened</button></td></tr>`).join(''):`<tr><td colspan="5" class="empty">ยังไม่มีรายการที่รอ Retest</td></tr>`;
+}
+function renderData(){
+ const q=(searchData?.value||'').toLowerCase();
+ const done=issues.filter(x=>['Passed','Reopened'].includes(x.status));
+ const list=done.filter(x=>(x.id+x.title+x.reporter).toLowerCase().includes(q));
+ dataList.innerHTML=list.length?list.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}</td><td>${esc(x.reporter)}</td><td>${x.updated}</td><td>${badge(x.status)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">ยังไม่มีข้อมูลที่ดำเนินการเสร็จแล้ว</td></tr>`;
+ dataCards.innerHTML=`<div class="card"><div class="card-top"><span>Passed</span><span class="dot green"></span></div><div class="count">${issues.filter(x=>x.status==='Passed').length}</div></div><div class="card"><div class="card-top"><span>Reopened</span><span class="dot purple"></span></div><div class="count">${issues.filter(x=>x.status==='Reopened').length}</div></div>`;
+}
+function renderAll(){renderDashboard();renderRetest();renderData()}
+function saveIssue(){
+ const title=issueTitle.value.trim(),problem=issueProblem.value.trim();
+ if(!title||!problem){alert('กรุณากรอก Issue Title และ Problem / Bug');return}
+ const n=issues.length?Math.max(...issues.map(x=>Number(x.id.replace('QA-',''))||0))+1:1;
+ issues.unshift({id:'QA-'+String(n).padStart(3,'0'),title,problem,request:issueRequest.value.trim(),reporter:issueReporter.value,date:issueDate.value,updated:issueDate.value,status:'Retest'});
+ save();clearForm();renderAll();
+ setTimeout(()=>goPage('retest'),250);
+}
+function clearForm(clear=true){const u=user();if(u)issueReporter.value=(u.a+(u.b?' '+u.b:''));issueDate.value=new Date().toISOString().slice(0,10);if(clear){issueTitle.value='';issueProblem.value='';issueRequest.value=''}}
+function setStatus(id,status){
+ const x=issues.find(i=>i.id===id);
+ if(x){x.status=status;x.updated=new Date().toISOString().slice(0,10);save();renderAll();setTimeout(()=>goPage('data'),250)}
+}
+function exportCSV(){const rows=[['ID','Title','Problem','Request','Reporter','Date','Updated','Status'],...issues.map(x=>[x.id,x.title,x.problem,x.request,x.reporter,x.date,x.updated,x.status])];const csv=rows.map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='smart-qa-issues.csv';a.click()}
+function loadSettings(){const u=user();if(!u)return;setFullName.value=(u.a+(u.b?' '+u.b:''));setType.value=u.c;setOrg.value=u.d;setLanguage.value=lang}
+function saveSettings(){const u={a:setFullName.value.trim(),b:'',c:setType.value,d:setOrg.value.trim()};if(!u.a||!u.d){alert('กรุณากรอกข้อมูลให้ครบ');return}localStorage.setItem('smartQA_user',JSON.stringify(u));lang=setLanguage.value;localStorage.setItem('smartQA_lang',lang);start();setTimeout(()=>goPage('dashboard'),150)}
+function logout(){if(confirm('ต้องการออกจากระบบหรือไม่?')){localStorage.removeItem('smartQA_user');app.style.display='none';loginPage.style.display='flex'}}
+function toggleLang(){lang=lang==='th'?'en':'th';localStorage.setItem('smartQA_lang',lang);langBtn.textContent=lang==='th'?'EN':'ไทย';dashTitle.textContent=lang==='th'?'ภาพรวม Issue':'Issue Overview';dashSub.textContent=lang==='th'?'ดูจำนวนรายการตามสถานะ':'View issue counts by status';}
+document.addEventListener('DOMContentLoaded',()=>{langBtn.textContent=lang==='th'?'EN':'ไทย';if(user())start()});
+</script>
+</body></html>
